@@ -4,8 +4,10 @@ Aplicação para consultar as comunicações processuais do Diário de Justiça 
 
 | | Produção |
 |---|---|
-| Front | _a preencher depois do deploy_ |
-| API | _a preencher depois do deploy_ (documentação em `/docs`) |
+| Front | https://juscash-web-zjso.onrender.com |
+| API | https://juscash-api-hbyo.onrender.com (documentação em [`/docs`](https://juscash-api-hbyo.onrender.com/docs)) |
+
+Hospedado no plano gratuito do Render: depois de um tempo sem uso, a API entra em repouso, e a primeira requisição pode levar até cerca de 1 minuto. Crie a sua conta em `/cadastro`; não há usuário pré-cadastrado.
 
 **Entregáveis:**
 - **Respostas da Parte 2:** [`RESPOSTAS.md`](RESPOSTAS.md).
@@ -95,7 +97,7 @@ Crie a sua conta em `/cadastro` e entre em `/login`. Não há usuário pré-cada
 ```bash
 (cd api && npm ci && npm test)             # unitários (61)
 (cd api && npm run test:e2e)               # e2e (180); requer o banco do docker compose
-(cd web && npm ci && npm test)             # Vitest + Testing Library (384)
+(cd web && npm ci && npm test)             # Vitest + Testing Library (387)
 (cd problemas/01-migracao/solucao && python -m pytest)  # P1 (73)
 node scripts/smoke.mjs http://localhost:3000 http://localhost:5173
 ```
@@ -144,6 +146,14 @@ O `render.yaml` descreve os três serviços:
    - O `JWT_SECRET` é gerado pelo Render.
 3. Depois do primeiro deploy, confira com `node scripts/smoke.mjs <API_URL> <WEB_URL>`.
 
+Os endereços `.onrender.com` são definidos na criação do serviço. Se o nome já estiver em uso, o Render acrescenta um sufixo (aqui, `-zjso` e `-hbyo`). Por isso, `CORS_ORIGIN` e `VITE_API_URL` só podem ser preenchidas com as URLs reais. Depois de mudar `VITE_API_URL`, é preciso refazer o build do front (**Manual Deploy → Clear build cache & deploy**), porque o valor entra no build.
+
+**Produção (03/12/2026):** o smoke test passou nos 16 casos (cadastro, login, tribunais, lista com filtros, detalhe, resumo e CORS):
+
+```bash
+node scripts/smoke.mjs https://juscash-api-hbyo.onrender.com https://juscash-web-zjso.onrender.com
+```
+
 ## Fluxo de trabalho do Kanban
 
 O quadro é o GitHub Projects do repositório, com as colunas **Backlog → Em andamento → Em revisão → Concluído**.
@@ -182,8 +192,7 @@ O quadro é o GitHub Projects do repositório, com as colunas **Backlog → Em a
 - **Telas sem desenho no Figma:** seguem a identidade visual, sem funcionalidades novas. É o caso do "Ler mais" no card, do estado de carregando do resumo e dos estados de erro.
 - **Cabeçalho do detalhe:** segue o frame principal de 1366 (com o selo SIJ e o sino) em todas as larguras, porque os frames responsivos o desenham sem esses elementos.
 
-**Bloqueios:**
-- O deploy depende das contas do candidato. O `render.yaml` e o smoke test estão prontos.
+**Bloqueios:** nenhum. O deploy está no ar no Render (veja o início deste README).
 
 **O que ficou de fora:**
 - **Menu lateral:** o item "Enviar" é só visual, e o sino fica desabilitado, porque essas funções não fazem parte do escopo. Uma função de envio está prevista como melhoria futura e depende de uma especificação, já que o enunciado e o Figma não a definem.
